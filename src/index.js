@@ -237,12 +237,15 @@ tool(
 
 tool(
   "add_block",
-  "Add a Minecraft block (optionally repeated to build a wall/floor).",
+  "Add a Minecraft block (optionally repeated to build a wall/floor). " +
+    "Placement: use `corner` = [x, y, z] of the block's minimum corner (grid-friendly: multiples of 16 line up), " +
+    "or `position`, which Mine-imator treats as the BOTTOM-CENTER of the whole repeated footprint.",
   {
     project: projectArg,
-    block: z.string().describe("Block name, e.g. stone, oak_planks, grass_block (list_assets blocks)"),
-    state: z.record(z.string(), z.string()).optional().describe("Block states, e.g. {\"variant\":\"granite\"}"),
+    block: z.string().describe("Block name, e.g. stone, planks, grass_block (list_assets blocks)"),
+    state: z.record(z.string(), z.string()).optional().describe("Block states, e.g. {\"variant\":\"granite\"}. Missing states use the block's defaults."),
     repeat: vec3.optional().describe("Repeat count [x, y(up), z], e.g. [10,1,10] for a 10x10 floor"),
+    corner: vec3.optional().describe("Minimum corner [x, y, z] in units (16 = 1 block). Alternative to position."),
     ...transformArgs,
     values: valuesArg,
   },
@@ -250,10 +253,16 @@ tool(
     mutate(a.project, (proj) => {
       const { data } = proj;
       if (!A.findBlockEntry(a.block)) throw new Error(`Unknown block "${a.block}". Use list_assets blocks.`);
-      const block = { name: a.block, state: a.state || {}, tex: "default", tex_material: "default", tex_normal: "default", randomize: false };
+      const block = { name: a.block, state: A.blockStateWithDefaults(a.block, a.state || {}), tex: "default", tex_material: "default", tex_normal: "default", randomize: false };
       if (a.repeat) {
         block.repeat_enable = true;
-        block.repeat = [a.repeat[0], a.repeat[1], a.repeat[2]]; // stored as [x, up, z] (point3D file order)
+        // Stored in file point3D order [x, up, z] = editor convention (checked in Vexel Build).
+        block.repeat = [a.repeat[0], a.repeat[1], a.repeat[2]];
+      }
+      if (a.corner) {
+        // Mine-imator draws a block offset by half its horizontal footprint (temp_update_rot_point).
+        const r = a.repeat || [1, 1, 1];
+        a.position = [a.corner[0] + r[0] * 8, a.corner[1], a.corner[2] + r[2] * 8];
       }
       const tpl = P.addTemplate(data, { type: "block", name: a.name || "", block });
       const tl = P.addTimeline(data, { type: "block", name: a.name || "", temp: tpl.id, parent: a.parent, values: initialValues(a) });

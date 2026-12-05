@@ -123,18 +123,25 @@ Usan el mismo bloque `mcpServers` de arriba. En Cursor el archivo es `~/.cursor/
 ## Convenciones
 
 - **Coordenadas** como en el editor de Mine-imator: `[x, y, z]` con **Y hacia arriba**. **16 unidades = 1 bloque**.
+- **Bloques:** Mine-imator coloca cada bloque centrado en su `position` (el centro de la base de todo el bloque repetido). Para construir en cuadrícula, usa `corner: [x, y, z]` en `add_block`: es la esquina mínima, y los múltiplos de 16 encajan entre sí. Los estados que no indiques toman su valor por defecto (por ejemplo, los troncos quedan verticales).
 - **Rotaciones** en grados `[x, y, z]`.
 - **Frames** enteros. El `tempo` del proyecto son los frames por segundo (24 por defecto).
 - **Partes del cuerpo:** se nombran `"<personaje>/<parte>"`, por ejemplo `"Steve/right_arm"` o `"Golem/head"`. Las posiciones de las partes son desplazamientos desde su pose de reposo.
 - **Transiciones:** `linear`, `instant`, `bezier`, `easeinoutquad`, `easeoutbounce`… (`list_assets` → `transitions`).
 - **Valores crudos** (`values`): cualquier nombre de `list_assets` → `values`, por ejemplo `ALPHA`, `RGB_MUL`, `MIX_COLOR`, `MIX_PERCENT`, `CAM_FOV`, `LIGHT_STRENGTH`, `BEND_ANGLE_X` o `VISIBLE`.
 
-## Ejemplo
+## Ejemplos
 
 [`examples/villagers_vs_golem.js`](examples/villagers_vs_golem.js) se conecta al servidor como lo haría un agente y crea una animación de 7 segundos. Cuatro aldeanos (herrero, granjero, carnicero y albañil) golpean a un golem de hierro, que se pone rojo con cada golpe y al final cae de espaldas. Después los aldeanos celebran, mientras una cámara gira alrededor de la escena.
 
 ```bash
 node examples/villagers_vs_golem.js
+```
+
+[`examples/en_esta_aldea.js`](examples/en_esta_aldea.js) crea un video corto vertical (1080×1920, unos 23 segundos), al estilo de los virales *"En este pueblo..."*. En esta aldea, si Steve estornuda, todos los aldeanos salen volando, el golem tiene que atraparlos y las gallinas le cobran una esmeralda. Tiene una aldea con casas, árboles y caminos, y seis planos con cortes de cámara. La narración se añade después, en el editor de video.
+
+```bash
+node examples/en_esta_aldea.js
 ```
 
 ## Limitaciones

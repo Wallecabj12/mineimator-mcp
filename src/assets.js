@@ -47,7 +47,7 @@ function parseDefaultState(str) {
 function describeModel(entry) {
   const states = {};
   for (const [name, values] of Object.entries(entry.states || {})) {
-    states[name] = values.map((v) => v.value);
+    states[name] = values.map((v) => (v && typeof v === "object" ? v.value : v));
   }
   return { name: entry.name, states, default_state: parseDefaultState(entry.default_state) };
 }
@@ -93,6 +93,12 @@ export function findModelEntry(name) {
     (d.special_blocks || []).find((c) => c.name === name) ||
     null
   );
+}
+
+/** Default state of a block, merged with the given state (so e.g. logs keep axis=y). */
+export function blockStateWithDefaults(name, state = {}) {
+  const entry = findBlockEntry(name);
+  return { ...parseDefaultState(entry?.default_state), ...state };
 }
 
 export function findBlockEntry(name) {
